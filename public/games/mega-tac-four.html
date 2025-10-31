@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mega Tac Four</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: "Rubik", "SF Pro Rounded", -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        padding: 28px clamp(20px, 5vw, 48px);
+        background: radial-gradient(circle at top, #0ea5e9 0%, #0b1f3a 65%),
+          linear-gradient(135deg, #111827, #1f2937 48%, #0b1f3a 100%);
+        color: #e2e8f0;
+      }
+
+      h1 {
+        font-size: clamp(1.8rem, 6vw, 2.8rem);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin: 0;
+        text-align: center;
+      }
+
+      .subtitle {
+        margin: 0;
+        text-align: center;
+        max-width: 680px;
+        color: rgba(226, 232, 240, 0.7);
+      }
+
+      .scoreboard {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        box-shadow: 0 22px 48px -32px rgba(14, 165, 233, 0.55);
+        padding: 10px 20px;
+      }
+
+      .scoreboard span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.95rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .scoreboard strong {
+        font-size: 1.1rem;
+        color: #7dd3fc;
+      }
+
+      .board-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        align-items: center;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: clamp(6px, 1vw, 12px);
+        padding: clamp(14px, 4vw, 20px);
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 28px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow: 0 32px 80px -40px rgba(14, 165, 233, 0.5);
+        touch-action: manipulation;
+      }
+
+      .cell {
+        position: relative;
+        width: clamp(58px, 8.4vw, 74px);
+        aspect-ratio: 1 / 1;
+        border-radius: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: linear-gradient(160deg, rgba(30, 64, 175, 0.55), rgba(8, 47, 73, 0.9));
+        color: #f8fafc;
+        font-size: clamp(1.6rem, 5vw, 2.6rem);
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.15s ease, border-color 0.2s ease,
+          background 0.25s ease;
+      }
+
+      .cell:hover,
+      .cell:focus-visible {
+        transform: translateY(-2px);
+        border-color: rgba(125, 211, 252, 0.8);
+        outline: none;
+      }
+
+      .cell.mark-x {
+        background: linear-gradient(160deg, rgba(59, 130, 246, 0.9), rgba(3, 105, 161, 0.95));
+      }
+
+      .cell.mark-o {
+        background: linear-gradient(160deg, rgba(251, 191, 36, 0.95), rgba(194, 65, 12, 0.85));
+      }
+
+      .cell.winning {
+        box-shadow: 0 0 0 3px rgba(248, 250, 252, 0.9), 0 12px 28px -12px rgba(14, 165, 233, 0.7);
+        animation: glow 1.2s ease-in-out infinite alternate;
+      }
+
+      @keyframes glow {
+        from {
+          filter: brightness(1);
+        }
+        to {
+          filter: brightness(1.25);
+        }
+      }
+
+      .status-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+        text-align: center;
+        background: rgba(15, 23, 42, 0.65);
+        border-radius: 24px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        padding: 14px 20px;
+        max-width: 560px;
+      }
+
+      .status-bar strong {
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #7dd3fc;
+      }
+
+      .status-text {
+        min-height: 1.2em;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+      }
+
+      button.action {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 0.75rem 1.9rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #0f172a;
+        background: linear-gradient(120deg, #38bdf8, #a855f7);
+        cursor: pointer;
+        box-shadow: 0 20px 40px -28px rgba(129, 140, 248, 0.7);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button.action.secondary {
+        background: rgba(248, 250, 252, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        color: #0f172a;
+        box-shadow: none;
+      }
+
+      button.action:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 28px 56px -30px rgba(14, 165, 233, 0.65);
+      }
+
+      @media (max-width: 640px) {
+        .cell {
+          border-radius: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Mega Tac Four</h1>
+    <p class="subtitle">
+      Two-player mega Tic-Tac-Toe: take turns placing marks on an 8×8 grid.
+      First to connect four in any direction wins the round.
+    </p>
+
+    <div class="scoreboard" aria-live="polite">
+      <span>X Wins: <strong id="score-x">0</strong></span>
+      <span>O Wins: <strong id="score-o">0</strong></span>
+      <span>Draws: <strong id="score-draw">0</strong></span>
+    </div>
+
+    <div class="board-wrapper">
+      <div class="status-bar">
+        <strong>Next Turn</strong>
+        <div id="status" class="status-text" aria-live="assertive"></div>
+      </div>
+      <div id="board" class="board" role="grid" aria-label="Mega Tic Tac Toe board"></div>
+      <div class="actions">
+        <button class="action" id="reset-round" type="button">Next Round</button>
+        <button class="action secondary" id="reset-scores" type="button">
+          Reset Scores
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const size = 8;
+      const winLength = 4;
+      const boardEl = document.getElementById("board");
+      const statusEl = document.getElementById("status");
+      const resetRoundBtn = document.getElementById("reset-round");
+      const resetScoresBtn = document.getElementById("reset-scores");
+      const scoreXEl = document.getElementById("score-x");
+      const scoreOEl = document.getElementById("score-o");
+      const scoreDrawEl = document.getElementById("score-draw");
+
+      const state = {
+        board: Array(size * size).fill(null),
+        current: "X",
+        moves: 0,
+        locked: false,
+        scores: {
+          X: Number(localStorage.getItem("mega-tac-four-x") || 0),
+          O: Number(localStorage.getItem("mega-tac-four-o") || 0),
+          draw: Number(localStorage.getItem("mega-tac-four-d") || 0),
+        },
+      };
+
+      function updateScoreboard() {
+        scoreXEl.textContent = state.scores.X;
+        scoreOEl.textContent = state.scores.O;
+        scoreDrawEl.textContent = state.scores.draw;
+      }
+
+      function persistScores() {
+        localStorage.setItem("mega-tac-four-x", state.scores.X);
+        localStorage.setItem("mega-tac-four-o", state.scores.O);
+        localStorage.setItem("mega-tac-four-d", state.scores.draw);
+      }
+
+      function createBoard() {
+        boardEl.innerHTML = "";
+        for (let index = 0; index < size * size; index += 1) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "cell";
+          button.dataset.index = index;
+          button.setAttribute(
+            "aria-label",
+            `Row ${Math.floor(index / size) + 1}, Column ${(index % size) + 1}`
+          );
+          button.addEventListener("click", () => handleMove(index, button));
+          boardEl.appendChild(button);
+        }
+      }
+
+      function setStatus(text) {
+        statusEl.textContent = text;
+      }
+
+      function handleMove(index, cellEl) {
+        if (state.locked || state.board[index]) return;
+
+        state.board[index] = state.current;
+        state.moves += 1;
+        cellEl.textContent = state.current;
+        cellEl.classList.add(state.current === "X" ? "mark-x" : "mark-o");
+        cellEl.setAttribute("aria-label", `${cellEl.getAttribute("aria-label")} marked ${state.current}`);
+
+        const winningCells = findWin(index, state.current);
+        if (winningCells.length) {
+          highlightWin(winningCells);
+          state.locked = true;
+          state.scores[state.current] += 1;
+          persistScores();
+          updateScoreboard();
+          setStatus(`${state.current} wins this round!`);
+          return;
+        }
+
+        if (state.moves === state.board.length) {
+          state.locked = true;
+          state.scores.draw += 1;
+          persistScores();
+          updateScoreboard();
+          setStatus("It\'s a draw. Tap Next Round to play again.");
+          return;
+        }
+
+        state.current = state.current === "X" ? "O" : "X";
+        setStatus(`${state.current}\'s turn. Tap any open square.`);
+      }
+
+      function highlightWin(indices) {
+        indices.forEach((index) => {
+          const cell = boardEl.querySelector(`[data-index="${index}"]`);
+          if (cell) {
+            cell.classList.add("winning");
+          }
+        });
+      }
+
+      function findWin(startIndex, player) {
+        const row = Math.floor(startIndex / size);
+        const col = startIndex % size;
+        const directions = [
+          { dr: 0, dc: 1 },
+          { dr: 1, dc: 0 },
+          { dr: 1, dc: 1 },
+          { dr: 1, dc: -1 },
+        ];
+
+        for (const { dr, dc } of directions) {
+          const line = [startIndex];
+
+          let r = row + dr;
+          let c = col + dc;
+          while (inBounds(r, c) && state.board[r * size + c] === player) {
+            line.push(r * size + c);
+            r += dr;
+            c += dc;
+          }
+
+          r = row - dr;
+          c = col - dc;
+          while (inBounds(r, c) && state.board[r * size + c] === player) {
+            line.push(r * size + c);
+            r -= dr;
+            c -= dc;
+          }
+
+          if (line.length >= winLength) {
+            return line.sort((a, b) => a - b);
+          }
+        }
+
+        return [];
+      }
+
+      function inBounds(r, c) {
+        return r >= 0 && r < size && c >= 0 && c < size;
+      }
+
+      function clearBoard(keepScores = true) {
+        state.board = Array(size * size).fill(null);
+        state.moves = 0;
+        state.locked = false;
+        state.current = "X";
+        Array.from(boardEl.children).forEach((cell) => {
+          cell.textContent = "";
+          cell.classList.remove("mark-x", "mark-o", "winning");
+          const index = Number(cell.dataset.index);
+          cell.setAttribute(
+            "aria-label",
+            `Row ${Math.floor(index / size) + 1}, Column ${(index % size) + 1}`
+          );
+        });
+        if (!keepScores) {
+          state.scores = { X: 0, O: 0, draw: 0 };
+          persistScores();
+          updateScoreboard();
+        }
+        setStatus("X\'s turn. Tap any open square.");
+      }
+
+      resetRoundBtn.addEventListener("click", () => {
+        clearBoard(true);
+      });
+
+      resetScoresBtn.addEventListener("click", () => {
+        state.scores = { X: 0, O: 0, draw: 0 };
+        persistScores();
+        updateScoreboard();
+        clearBoard(true);
+      });
+
+      createBoard();
+      updateScoreboard();
+      clearBoard(true);
+    </script>
+  </body>
+</html>

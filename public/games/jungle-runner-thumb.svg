@@ -1,0 +1,58 @@
+<svg width="1024" height="768" viewBox="0 0 1024 768" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="180" y1="80" x2="880" y2="748" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#064E3B"/>
+      <stop offset="0.55" stop-color="#10B981"/>
+      <stop offset="1" stop-color="#FBBF24"/>
+    </linearGradient>
+    <linearGradient id="runner" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FACC15"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+    <filter id="sun" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="45" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="768" fill="url(#bg)"/>
+  <circle cx="768" cy="164" r="118" fill="#FCD34D" fill-opacity="0.75" filter="url(#sun)"/>
+  <g opacity="0.35" fill="#A7F3D0">
+    <path d="M160 220C260 180 320 180 420 220 520 260 620 240 720 200 820 160 880 160 980 200 980 200 980 120 980 120 880 80 820 80 720 120 620 160 520 180 420 140 320 100 260 100 160 140L160 220Z"/>
+    <path d="M120 300C220 260 320 320 420 320 520 320 620 260 720 280 820 300 900 260 980 280L980 360C900 340 820 380 720 356 620 332 520 392 420 372 320 352 220 372 120 412V300Z"/>
+  </g>
+  <rect x="80" y="520" width="864" height="132" rx="40" fill="#065F46" fill-opacity="0.88"/>
+  <rect x="80" y="520" width="864" height="40" rx="20" fill="#047857"/>
+  <g transform="translate(260 460)">
+    <rect x="0" y="0" width="140" height="160" rx="40" fill="#115E59"/>
+    <rect x="50" y="80" width="40" height="80" fill="#0D9488"/>
+    <circle cx="70" cy="0" r="50" fill="#10B981"/>
+    <circle cx="120" cy="40" r="44" fill="#34D399"/>
+  </g>
+  <g transform="translate(620 430)">
+    <rect x="0" y="0" width="100" height="190" rx="36" fill="#166534"/>
+    <rect x="36" y="100" width="32" height="90" fill="#15803D"/>
+    <circle cx="50" cy="0" r="60" fill="#22C55E"/>
+    <circle cx="92" cy="32" r="48" fill="#4ADE80"/>
+  </g>
+  <g transform="translate(420 410)">
+    <rect x="30" y="120" width="44" height="80" fill="#1E293B" fill-opacity="0.35"/>
+    <rect x="-60" y="120" width="52" height="36" rx="14" fill="#92400E"/>
+    <rect x="120" y="120" width="56" height="48" rx="18" fill="#92400E"/>
+    <path d="M-60 120H-8L12 84C26 60 44 48 64 48 84 48 102 60 116 84L136 120H176L152 164H-32L-60 120Z" fill="#047857"/>
+  </g>
+  <g transform="translate(320 440)">
+    <rect x="0" y="100" width="110" height="28" rx="14" fill="#064E3B"/>
+    <g transform="translate(14 0)">
+      <rect x="0" y="0" width="82" height="116" rx="24" fill="url(#runner)"/>
+      <circle cx="54" cy="32" r="10" fill="#0F172A"/>
+      <path d="M14 76H68L60 116H8L14 76Z" fill="#F97316" fill-opacity="0.6"/>
+    </g>
+    <path d="M32 94C48 82 68 82 84 94" stroke="#FCD34D" stroke-width="8" stroke-linecap="round" opacity="0.75"/>
+  </g>
+  <text x="140" y="668" fill="#FDFCDC" font-family="'Poppins','Segoe UI',sans-serif" font-size="44" font-weight="600">
+    Jungle Runner · Tap to jump, stay in rhythm!
+  </text>
+</svg>

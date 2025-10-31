@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jungle Runner</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        padding: 24px;
+        background: linear-gradient(160deg, #022c22, #14532d 60%, #f59e0b 110%);
+        color: #fefce8;
+      }
+
+      h1 {
+        font-size: clamp(1.7rem, 5vw, 2.8rem);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        margin: 0;
+        text-align: center;
+      }
+
+      #hud {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        padding: 0.6rem 1.4rem;
+        border-radius: 999px;
+        background: rgba(15, 118, 110, 0.65);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        box-shadow: 0 24px 60px -35px rgba(250, 204, 21, 0.5);
+        font-size: 0.95rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 0.8rem 1.9rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: linear-gradient(120deg, #facc15, #f97316);
+        color: #14532d;
+        cursor: pointer;
+        box-shadow: 0 18px 40px -24px rgba(250, 204, 21, 0.65);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 26px 52px -28px rgba(249, 115, 22, 0.55);
+      }
+
+      canvas {
+        width: min(94vw, 920px);
+        height: min(70vh, 540px);
+        border-radius: 28px;
+        border: 1px solid rgba(34, 197, 94, 0.25);
+        background: linear-gradient(180deg, rgba(34, 197, 94, 0.28), rgba(4, 120, 87, 0.8) 52%, rgba(21, 128, 61, 0.95)),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath fill='%2322c55e' fill-opacity='.12' d='M120 0l60 120H60z'/%3E%3Cpath fill='%2300a884' fill-opacity='.12' d='M0 120l120-60 120 60-120 60z'/%3E%3C/g%3E%3C/svg%3E");
+        box-shadow: 0 34px 70px -40px rgba(34, 197, 94, 0.55);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Jungle Runner</h1>
+    <div id="hud">
+      <span>Score: <strong id="score">0</strong></span>
+      <span>Best: <strong id="best">0</strong></span>
+      <span>Beats: <strong id="beats">4 / 4</strong></span>
+    </div>
+    <canvas id="runner" width="920" height="540"></canvas>
+    <button id="play" type="button">Tap to Jump</button>
+
+    <script>
+      const canvas = document.getElementById("runner");
+      const ctx = canvas.getContext("2d");
+      const playBtn = document.getElementById("play");
+      const scoreEl = document.getElementById("score");
+      const bestEl = document.getElementById("best");
+      const beatsEl = document.getElementById("beats");
+
+      let best = Number(localStorage.getItem("jungle-runner-best") || 0);
+      bestEl.textContent = best;
+
+      const player = {
+        x: 160,
+        y: canvas.height - 160,
+        width: 52,
+        height: 72,
+        vy: 0,
+        gravity: 1600,
+        jumpForce: 620,
+        grounded: true,
+      };
+
+      const state = {
+        obstacles: [],
+        leaves: [],
+        beat: 0,
+        beatWindow: 0,
+        score: 0,
+        speed: 360,
+        running: false,
+        lastTime: performance.now(),
+      };
+
+      function reset() {
+        state.obstacles = [];
+        state.leaves = [];
+        state.beat = 0;
+        state.beatWindow = 0;
+        state.score = 0;
+        state.speed = 360;
+        state.running = true;
+        state.lastTime = performance.now();
+        player.y = canvas.height - 160;
+        player.vy = 0;
+        player.grounded = true;
+
+        for (let i = 0; i < 30; i++) {
+          state.leaves.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * (canvas.height - 200),
+            size: Math.random() * 8 + 4,
+            speed: Math.random() * 40 + 20,
+          });
+        }
+
+        spawnObstacle(0);
+        render(performance.now());
+      }
+
+      function spawnObstacle(offset = canvas.width + 120) {
+        const height = 50 + Math.random() * 90;
+        state.obstacles.push({
+          x: offset,
+          width: 50 + Math.random() * 30,
+          height,
+          type: Math.random() > 0.5 ? "log" : "totem",
+        });
+      }
+
+      function jump() {
+        if (!state.running) {
+          reset();
+          return;
+        }
+        if (!player.grounded) return;
+        player.vy = -player.jumpForce;
+        player.grounded = false;
+        pulseBeat();
+      }
+
+      function pulseBeat() {
+        state.beat = (state.beat + 1) % 4;
+        beatsEl.textContent = `${state.beat + 1} / 4`;
+        state.beatWindow = 0.3;
+      }
+
+      function update(dt) {
+        if (!state.running) return;
+
+        state.beatWindow = Math.max(0, state.beatWindow - dt);
+
+        player.vy += player.gravity * dt;
+        player.y += player.vy * dt;
+
+        const ground = canvas.height - 88;
+        if (player.y >= ground) {
+          player.y = ground;
+          player.vy = 0;
+          player.grounded = true;
+        }
+
+        state.leaves.forEach((leaf) => {
+          leaf.x -= leaf.speed * dt;
+          if (leaf.x < -10) {
+            leaf.x = canvas.width + 10;
+            leaf.y = Math.random() * (canvas.height - 200);
+          }
+        });
+
+        const difficultyBoost = 1 + state.score / 1200;
+        state.speed = 360 * difficultyBoost;
+
+        state.obstacles.forEach((obstacle) => {
+          obstacle.x -= state.speed * dt;
+        });
+
+        if (
+          state.obstacles.length < 3 ||
+          state.obstacles[state.obstacles.length - 1].x < canvas.width - 320
+        ) {
+          spawnObstacle(canvas.width + Math.random() * 320);
+        }
+
+        state.obstacles = state.obstacles.filter((obstacle) => obstacle.x > -200);
+
+        state.obstacles.forEach((obstacle) => {
+          const playerRight = player.x + player.width;
+          const playerBottom = player.y + player.height;
+          const obstacleRight = obstacle.x + obstacle.width;
+          const obstacleTop = canvas.height - obstacle.height - 60;
+
+          if (
+            playerRight > obstacle.x + 10 &&
+            player.x < obstacleRight - 10 &&
+            playerBottom > obstacleTop &&
+            player.y + 20 < canvas.height - 60
+          ) {
+            gameOver();
+          }
+        });
+
+        state.score += dt * 120;
+        scoreEl.textContent = Math.floor(state.score);
+      }
+
+      function gameOver() {
+        state.running = false;
+        if (state.score > best) {
+          best = Math.floor(state.score);
+          localStorage.setItem("jungle-runner-best", best);
+          bestEl.textContent = best;
+        }
+        beatsEl.textContent = "4 / 4";
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "rgba(6, 95, 70, 0.3)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "rgba(38, 70, 83, 0.15)";
+        for (let i = 0; i < 12; i++) {
+          ctx.beginPath();
+          ctx.arc(i * 120 + (state.score % 120), 120, 110, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        state.leaves.forEach((leaf) => {
+          ctx.fillStyle = "rgba(34, 197, 94, 0.4)";
+          ctx.beginPath();
+          ctx.ellipse(leaf.x, leaf.y, leaf.size * 1.4, leaf.size, 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = "#14532d";
+        ctx.fillRect(0, canvas.height - 60, canvas.width, 60);
+
+        state.obstacles.forEach((obstacle) => {
+          const baseY = canvas.height - 60;
+          if (obstacle.type === "log") {
+            ctx.fillStyle = "#92400e";
+            ctx.fillRect(obstacle.x, baseY - 24, obstacle.width, 24);
+            ctx.fillStyle = "#fbbf24";
+            ctx.fillRect(obstacle.x + 6, baseY - 20, obstacle.width - 12, 8);
+          } else {
+            const height = obstacle.height;
+            ctx.fillStyle = "#166534";
+            ctx.beginPath();
+            ctx.moveTo(obstacle.x, baseY);
+            ctx.lineTo(obstacle.x + obstacle.width / 2, baseY - height);
+            ctx.lineTo(obstacle.x + obstacle.width, baseY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = "rgba(254, 240, 138, 0.6)";
+            ctx.fillRect(obstacle.x + obstacle.width / 2 - 4, baseY - height + 16, 8, height - 16);
+          }
+        });
+
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        ctx.fillStyle = player.grounded ? "#facc15" : "#fde047";
+        ctx.beginPath();
+        const radius = 16;
+        const width = player.width;
+        const height = player.height;
+        ctx.moveTo(radius, 0);
+        ctx.lineTo(width - radius, 0);
+        ctx.quadraticCurveTo(width, 0, width, radius);
+        ctx.lineTo(width, height - radius);
+        ctx.quadraticCurveTo(width, height, width - radius, height);
+        ctx.lineTo(radius, height);
+        ctx.quadraticCurveTo(0, height, 0, height - radius);
+        ctx.lineTo(0, radius);
+        ctx.quadraticCurveTo(0, 0, radius, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(width * 0.65, height * 0.28, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+        ctx.fillRect(player.x, player.y + player.height - 6, player.width, 6);
+      }
+
+      function render(timestamp) {
+        const dt = Math.min((timestamp - state.lastTime) / 1000, 0.035);
+        state.lastTime = timestamp;
+        update(dt);
+        draw();
+        requestAnimationFrame(render);
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.code === "Space" || event.key === "ArrowUp") {
+          event.preventDefault();
+          jump();
+        }
+      });
+
+      playBtn.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        jump();
+      });
+
+      canvas.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        jump();
+      });
+
+      reset();
+    </script>
+  </body>
+</html>

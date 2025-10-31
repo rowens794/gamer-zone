@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Space Dash</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.5rem;
+        background: radial-gradient(circle at top, #312e81, #020617 70%);
+        color: #e0e9ff;
+        padding: 24px;
+      }
+
+      h1 {
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-align: center;
+        margin: 0;
+      }
+
+      #hud {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1.25rem;
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 999px;
+        padding: 0.65rem 1.5rem;
+        box-shadow: 0 20px 45px -30px rgba(59, 130, 246, 0.65);
+      }
+
+      #hud span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.95rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      canvas {
+        border-radius: 24px;
+        width: min(90vw, 920px);
+        height: min(70vh, 580px);
+        max-width: 920px;
+        max-height: 580px;
+        background: radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.15), transparent 60%),
+          radial-gradient(circle at 80% 20%, rgba(192, 132, 252, 0.18), transparent 62%),
+          #020617;
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        box-shadow: 0 30px 60px -35px rgba(59, 130, 246, 0.55);
+        image-rendering: optimizeQuality;
+      }
+
+      #message {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        font-size: clamp(1.3rem, 4vw, 2.1rem);
+        font-weight: 600;
+        text-align: center;
+        color: #f8fafc;
+        text-shadow: 0 10px 35px rgba(59, 130, 246, 0.7);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+      }
+
+      #message.visible {
+        opacity: 1;
+      }
+
+      .wrapper {
+        position: relative;
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 999px;
+        padding: 0.75rem 1.8rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: linear-gradient(120deg, #60a5fa, #c084fc);
+        color: #020617;
+        cursor: pointer;
+        box-shadow: 0 18px 40px -25px rgba(99, 102, 241, 0.85);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 24px 50px -22px rgba(59, 130, 246, 0.9);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Space Dash</h1>
+    <div id="hud">
+      <span>Score: <strong id="score">0</strong></span>
+      <span>Time: <strong id="time">45</strong>s</span>
+      <span>Shields: <strong id="lives">3</strong></span>
+      <span>Best: <strong id="best">0</strong></span>
+    </div>
+    <div class="wrapper">
+      <canvas id="game" width="920" height="580"></canvas>
+      <div id="message"></div>
+    </div>
+    <button id="restart" type="button">Play again</button>
+
+    <script>
+      const canvas = document.getElementById("game");
+      const ctx = canvas.getContext("2d");
+      const scoreEl = document.getElementById("score");
+      const timeEl = document.getElementById("time");
+      const livesEl = document.getElementById("lives");
+      const bestEl = document.getElementById("best");
+      const messageEl = document.getElementById("message");
+      const restartBtn = document.getElementById("restart");
+
+      let bestScore = Number(localStorage.getItem("space-dash-score") || 0);
+      bestEl.textContent = bestScore;
+
+      const ship = {
+        x: canvas.width / 2,
+        y: canvas.height * 0.75,
+        size: 22,
+        speed: 320,
+        vx: 0,
+        vy: 0,
+      };
+
+      const state = {
+        comets: [],
+        stardust: [],
+        stars: [],
+        keys: new Set(),
+        score: 0,
+        time: 45,
+        lives: 3,
+        running: true,
+        lastTime: performance.now(),
+      };
+
+      function resetGame() {
+        state.comets = [];
+        state.stardust = [];
+        state.stars = [];
+        state.keys.clear();
+        state.score = 0;
+        state.time = 45;
+        state.lives = 3;
+        state.running = true;
+        state.lastTime = performance.now();
+        ship.x = canvas.width / 2;
+        ship.y = canvas.height * 0.75;
+        messageEl.classList.remove("visible");
+
+        for (let i = 0; i < 70; i++) {
+          state.stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            z: Math.random() * 1.2 + 0.1,
+          });
+        }
+        for (let i = 0; i < 6; i++) spawnComet(Math.random() * (-canvas.height));
+        for (let i = 0; i < 5; i++) spawnDust();
+        render(performance.now());
+      }
+
+      function spawnComet(y = -80) {
+        state.comets.push({
+          x: Math.random() * canvas.width,
+          y,
+          speed: 120 + Math.random() * 140,
+          size: 18 + Math.random() * 28,
+          wobble: Math.random() * Math.PI * 2,
+        });
+      }
+
+      function spawnDust() {
+        state.stardust.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * (-canvas.height),
+          speed: 80 + Math.random() * 60,
+        });
+      }
+
+      function update(dt) {
+        if (!state.running) return;
+
+        const speed = ship.speed * dt;
+        if (state.keys.has("ArrowLeft") || state.keys.has("a")) ship.x -= speed;
+        if (state.keys.has("ArrowRight") || state.keys.has("d")) ship.x += speed;
+        if (state.keys.has("ArrowUp") || state.keys.has("w")) ship.y -= speed;
+        if (state.keys.has("ArrowDown") || state.keys.has("s")) ship.y += speed;
+
+        ship.x = Math.max(ship.size, Math.min(canvas.width - ship.size, ship.x));
+        ship.y = Math.max(ship.size, Math.min(canvas.height - ship.size, ship.y));
+
+        state.stars.forEach((star) => {
+          star.y += 40 * star.z * dt;
+          if (star.y > canvas.height) {
+            star.y = 0;
+            star.x = Math.random() * canvas.width;
+          }
+        });
+
+        state.stardust.forEach((dust) => {
+          dust.y += dust.speed * dt;
+          if (dust.y > canvas.height + 20) {
+            dust.y = -20;
+            dust.x = Math.random() * canvas.width;
+          }
+          if (Math.abs(dust.x - ship.x) < 20 && Math.abs(dust.y - ship.y) < 20) {
+            state.score += 50;
+            dust.y = -20;
+            dust.x = Math.random() * canvas.width;
+          }
+        });
+
+        state.comets.forEach((comet) => {
+          comet.y += comet.speed * dt;
+          comet.wobble += dt * 2;
+          comet.x += Math.sin(comet.wobble) * 40 * dt;
+          if (comet.y > canvas.height + comet.size) {
+            comet.y = -comet.size;
+            comet.x = Math.random() * canvas.width;
+          }
+
+          const dx = comet.x - ship.x;
+          const dy = comet.y - ship.y;
+          const distance = Math.hypot(dx, dy);
+          if (distance < comet.size + ship.size * 0.7) {
+            state.lives -= 1;
+            comet.y = -comet.size;
+            comet.x = Math.random() * canvas.width;
+            scoreFlash();
+            if (state.lives <= 0) endGame(false);
+          }
+        });
+
+        state.score += dt * 30;
+        state.time -= dt;
+        if (state.time <= 0) endGame(true);
+
+        scoreEl.textContent = Math.floor(state.score);
+        timeEl.textContent = Math.max(0, state.time).toFixed(0);
+        livesEl.textContent = state.lives;
+      }
+
+      function scoreFlash() {
+        canvas.style.filter = "brightness(1.6)";
+        setTimeout(() => {
+          canvas.style.filter = "brightness(1)";
+        }, 120);
+      }
+
+      function endGame(victory) {
+        state.running = false;
+        const finalScore = Math.floor(state.score);
+        if (finalScore > bestScore) {
+          bestScore = finalScore;
+          localStorage.setItem("space-dash-score", String(bestScore));
+          bestEl.textContent = bestScore;
+        }
+        messageEl.textContent = victory
+          ? `Mission complete!\nYour final score: ${finalScore}`
+          : `Shields down!\nFinal score: ${finalScore}`;
+        messageEl.classList.add("visible");
+      }
+
+      function render(timestamp) {
+        const dt = (timestamp - state.lastTime) / 1000;
+        state.lastTime = timestamp;
+        update(dt);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        state.stars.forEach((star) => {
+          ctx.fillStyle = `rgba(148, 163, 184, ${star.z * 0.9})`;
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.z * 2, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.save();
+        ctx.translate(ship.x, ship.y);
+        ctx.rotate(Math.sin(timestamp / 400) * 0.08);
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.moveTo(0, -ship.size);
+        ctx.lineTo(ship.size * 0.7, ship.size);
+        ctx.lineTo(-ship.size * 0.7, ship.size);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(56, 189, 248, 0.9)";
+        ctx.fillRect(-6, ship.size * 0.8, 12, 20);
+        ctx.restore();
+
+        state.stardust.forEach((dust) => {
+          ctx.fillStyle = "rgba(244, 114, 182, 0.7)";
+          ctx.beginPath();
+          ctx.arc(dust.x, dust.y, 6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        state.comets.forEach((comet) => {
+          const gradient = ctx.createRadialGradient(
+            comet.x - comet.size * 0.3,
+            comet.y - comet.size * 0.4,
+            comet.size * 0.2,
+            comet.x,
+            comet.y,
+            comet.size
+          );
+          gradient.addColorStop(0, "rgba(96, 165, 250, 0.9)");
+          gradient.addColorStop(1, "rgba(30, 41, 59, 0.95)");
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.ellipse(
+            comet.x,
+            comet.y,
+            comet.size,
+            comet.size * 0.8,
+            comet.wobble,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        });
+
+        requestAnimationFrame(render);
+      }
+
+      document.addEventListener("keydown", (event) => {
+        state.keys.add(event.key);
+        if (!state.running && event.key === " ") {
+          resetGame();
+        }
+      });
+
+      document.addEventListener("keyup", (event) => {
+        state.keys.delete(event.key);
+      });
+
+      canvas.addEventListener("pointerdown", () => {
+        if (!state.running) {
+          resetGame();
+        }
+      });
+
+      restartBtn.addEventListener("click", resetGame);
+
+      resetGame();
+    </script>
+  </body>
+</html>

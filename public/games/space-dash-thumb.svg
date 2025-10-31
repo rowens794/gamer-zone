@@ -1,0 +1,56 @@
+<svg width="1024" height="768" viewBox="0 0 1024 768" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(512 180) rotate(90) scale(620 780)">
+      <stop stop-color="#5A7FFF" stop-opacity="0.85"/>
+      <stop offset="0.42" stop-color="#3A1D91" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#020617"/>
+    </radialGradient>
+    <linearGradient id="ship" x1="512" y1="286" x2="512" y2="526" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FACC15"/>
+      <stop offset="1" stop-color="#FB7185"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="768" fill="url(#bg)"/>
+  <g stroke="#94A3B8" stroke-opacity="0.25" stroke-width="2">
+    <path d="M120 140L220 192"/>
+    <path d="M820 220L940 268"/>
+    <path d="M340 92L420 152"/>
+    <path d="M640 112L720 172"/>
+  </g>
+  <g fill="#F8FAFC" fill-opacity="0.7">
+    <circle cx="156" cy="156" r="3"/>
+    <circle cx="894" cy="224" r="2"/>
+    <circle cx="700" cy="110" r="3"/>
+    <circle cx="360" cy="96" r="4"/>
+    <circle cx="460" cy="210" r="2"/>
+    <circle cx="824" cy="136" r="3"/>
+    <circle cx="280" cy="244" r="2"/>
+    <circle cx="600" cy="190" r="3"/>
+    <circle cx="504" cy="88" r="2.5"/>
+    <circle cx="160" cy="320" r="2"/>
+  </g>
+  <g filter="url(#glow)" opacity="0.75">
+    <ellipse cx="312" cy="482" rx="72" ry="32" fill="#22D3EE" fill-opacity="0.35"/>
+    <ellipse cx="748" cy="502" rx="86" ry="38" fill="#C084FC" fill-opacity="0.28"/>
+    <ellipse cx="552" cy="558" rx="110" ry="46" fill="#38BDF8" fill-opacity="0.28"/>
+  </g>
+  <g transform="translate(504 420)">
+    <path d="M8 -148L116 130L8 78L-100 130L8 -148Z" fill="url(#ship)"/>
+    <path d="M8 80L42 132L8 118L-26 132L8 80Z" fill="#60A5FA"/>
+    <path d="M8 -20L70 128L8 98L-54 128L8 -20Z" fill="#3B82F6" fill-opacity="0.55"/>
+  </g>
+  <g opacity="0.55" stroke="#F8FAFC" stroke-linecap="round">
+    <path d="M186 552C226 540 270 532 300 548" stroke-width="12"/>
+    <path d="M726 570C772 558 816 556 858 574" stroke-width="14"/>
+  </g>
+  <text x="80" y="656" fill="#E0F2FE" font-family="'Space Grotesk', 'SF Pro Display', sans-serif" font-size="44" font-weight="600">
+    Space Dash · Dodge comets &amp; chase stardust
+  </text>
+</svg>

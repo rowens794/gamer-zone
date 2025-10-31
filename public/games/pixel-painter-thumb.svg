@@ -1,0 +1,59 @@
+<svg width="1024" height="768" viewBox="0 0 1024 768" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="180" y1="120" x2="844" y2="720" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FDF2F8"/>
+      <stop offset="0.48" stop-color="#E0F2FE"/>
+      <stop offset="1" stop-color="#FEF3C7"/>
+    </linearGradient>
+    <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#F472B6"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#BFDBFE"/>
+      <stop offset="1" stop-color="#C4B5FD"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="768" fill="url(#bg)"/>
+  <g transform="translate(180 120)">
+    <rect width="664" height="464" rx="48" fill="rgba(255,255,255,0.85)" stroke="rgba(148,163,184,0.45)" stroke-width="2"/>
+    <g transform="translate(64 64)" fill="none" stroke="rgba(148,163,184,0.35)">
+      <rect width="536" height="336" rx="32" fill="rgba(240,249,255,0.85)"/>
+      <g transform="translate(32 32)" stroke-width="2">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <rect x="0" y="0" width="40" height="40" fill="none" stroke="rgba(148,163,184,0.2)" stroke-width="1" rx="12"/>
+          </pattern>
+        </defs>
+        <rect width="472" height="272" fill="url(#grid)" rx="24"/>
+      </g>
+    </g>
+    <g transform="translate(140 144)">
+      <rect x="0" y="0" width="80" height="80" rx="18" fill="#0EA5E9"/>
+      <rect x="92" y="0" width="80" height="80" rx="18" fill="#6366F1"/>
+      <rect x="184" y="0" width="80" height="80" rx="18" fill="#EC4899"/>
+      <rect x="276" y="0" width="80" height="80" rx="18" fill="#F97316"/>
+      <rect x="368" y="0" width="80" height="80" rx="18" fill="#22C55E"/>
+      <rect x="460" y="0" width="80" height="80" rx="18" fill="#FACC15"/>
+    </g>
+    <g transform="translate(132 280)" fill="url(#tile)">
+      <rect x="0" y="0" width="88" height="88" rx="22"/>
+      <rect x="104" y="0" width="88" height="88" rx="22" fill="#F472B6"/>
+      <rect x="208" y="0" width="88" height="88" rx="22" fill="#38BDF8"/>
+      <rect x="312" y="0" width="88" height="88" rx="22" fill="#F97316"/>
+      <rect x="416" y="0" width="88" height="88" rx="22" fill="#22C55E"/>
+      <rect x="520" y="0" width="88" height="88" rx="22" fill="#A855F7"/>
+    </g>
+    <g transform="translate(104 240)">
+      <rect x="0" y="0" width="104" height="104" rx="24" fill="#FDE68A"/>
+      <rect x="120" y="0" width="104" height="104" rx="24" fill="#34D399"/>
+      <rect x="240" y="0" width="104" height="104" rx="24" fill="#818CF8"/>
+      <rect x="360" y="0" width="104" height="104" rx="24" fill="#F472B6"/>
+      <rect x="480" y="0" width="104" height="104" rx="24" fill="#38BDF8"/>
+    </g>
+  </g>
+  <text x="220" y="686" fill="#1E293B" font-family="'Outfit','Segoe UI',sans-serif" font-size="42" font-weight="600">
+    Pixel Painter · Drag to fill the grid with color!
+  </text>
+  <rect x="180" y="120" width="664" height="464" rx="48" stroke="url(#stroke)" stroke-opacity="0.55" stroke-width="5"/>
+</svg>
